@@ -45,7 +45,7 @@ inline std::optional<PreapPedalWords> preap_pedal_words(const std::string &raw,
       cp.getSteerControlType() != cereal::CarParams::SteerControlType::ANGLE || !cp.getSteerAtStandstill() ||
       !std::isfinite(cp.getWheelbase()) || std::fabs(cp.getWheelbase() - 2.96F) > 1e-6F || cp.getSteerRatio() != 15.0F) return std::nullopt;
   const uint16_t word = cp.getSafetyConfigs()[0].getSafetyParam();
-  if ((word != 1 && word != 3 && word != 7) || cp.getRadarUnavailable() != (word == 1)) return std::nullopt;
+  if ((word != 1 && word != 3 && word != 7 && word != 11) || cp.getRadarUnavailable() != (word == 1)) return std::nullopt;
   uint32_t segments = 0, words = 0;
   memcpy(&segments, raw.data(), 4);
   memcpy(&words, raw.data() + 4, 4);

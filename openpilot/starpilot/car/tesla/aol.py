@@ -1,5 +1,6 @@
 from opendbc.car import structs
 from opendbc.car.tesla.preap.aol import qualified, temporary_restriction as preap_temporary_restriction
+from opendbc.car.tesla.preap.constants import PEDAL_WORDS, STOCK_WORDS
 from openpilot.starpilot.aol.policy import AolVehiclePolicy
 from openpilot.starpilot.car.tesla.stock_intent import TeslaPreapCardIntent
 from opendbc.car.tesla.screen_button import modern_aol_supported, modern_aol_qualified, AOL_WORDS
@@ -24,8 +25,11 @@ def policy_for(cp):
                           alternative_experience_addition=32 if admitted else 0)
 
 
+PREAP_WORDS = STOCK_WORDS + PEDAL_WORDS  # every word the pre-AP panda mode admits
+
+
 def native_profile_supported(model, param):
-  return (model == 39 and param in (0, 1, 2, 3, 6, 7)) or (model == 10 and param in AOL_WORDS)
+  return (model == 39 and param in PREAP_WORDS) or (model == 10 and param in AOL_WORDS)
 
 
 def native_accepts_cp(cp, model, param):

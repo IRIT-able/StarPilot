@@ -141,7 +141,7 @@ void actual_panda_safety_to_native_startup() {
   auto device = std::make_unique<NativePedalHandle>(native);
   auto *handle = device.get();
   NativePedalPanda panda(std::move(device));
-  for (const uint16_t bus : {0, 2}) for (const uint16_t word : {1, 3, 7}) {
+  for (const uint16_t bus : {0, 2}) for (const uint16_t word : {1, 3, 7, 11}) {
     capnp::MallocMessageBuilder cp_message;
     auto cp = cp_message.initRoot<cereal::CarParams>();
     cp.setBrand("tesla"); cp.setCarFingerprint("TESLA_MODEL_S_PREAP"); cp.setWheelbase(2.96F); cp.setSteerRatio(15.0F);

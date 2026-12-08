@@ -2,20 +2,21 @@ import math
 
 from opendbc.car import structs
 from opendbc.car.tesla.values import CAR
+from opendbc.car.tesla.preap.constants import RADAR_STOCK_WORDS, STOCK_WORDS
 
 
 def _stock_qualified(cp, *, marked_only=False):
   try:
     return bool(cp.brand == "tesla" and cp.carFingerprint == CAR.TESLA_MODEL_S_PREAP and cp.flags == 0 and
       not cp.passive and not cp.notCar and not cp.dashcamOnly and ((cp.safetyConfigs[0].safetyParam == 0 and cp.radarUnavailable) or
-       (cp.safetyConfigs[0].safetyParam in (2, 6) and not cp.radarUnavailable)) and
+       (cp.safetyConfigs[0].safetyParam in RADAR_STOCK_WORDS and not cp.radarUnavailable)) and
       cp.transmissionType != structs.CarParams.TransmissionType.manual and
       cp.fingerprintSource != structs.CarParams.FingerprintSource.fixed and
       cp.pcmCruise and not cp.openpilotLongitudinalControl and not cp.alphaLongitudinalAvailable and
       cp.steerControlType == structs.CarParams.SteerControlType.angle and cp.steerAtStandstill and
       math.isfinite(cp.wheelbase) and math.isclose(cp.wheelbase, 2.96, rel_tol=0.0, abs_tol=1e-6) and cp.steerRatio == 15.0 and len(cp.safetyConfigs) == 1 and
       cp.safetyConfigs[0].safetyModel == structs.CarParams.SafetyModel.teslaPreap and
-      cp.safetyConfigs[0].safetyParam in (0, 2, 6) and cp.alternativeExperience in ((32,) if marked_only else (0, 32)))
+      cp.safetyConfigs[0].safetyParam in STOCK_WORDS and cp.alternativeExperience in ((32,) if marked_only else (0, 32)))
   except (AttributeError, TypeError, ValueError, OverflowError, IndexError):
     return False
 

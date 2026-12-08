@@ -1,3 +1,11 @@
+# Safety-param words of the preAP mode (tesla_preap.h): bit 1 pedal, bit 2 radar, bit 4 radar position 1,
+# bit 8 host radar config (radar position, EPAS type and donor VIN streamed on 0x560; the position bit is unused then).
+STOCK_WORDS = (0, 2, 6, 10)
+RADAR_STOCK_WORDS = (2, 6, 10)
+PEDAL_WORDS = (1, 3, 7, 11)
+RADAR_WORDS = (2, 3, 6, 7, 10, 11)
+HOST_RADAR_CONFIG = 8
+
 # Pre-AP pedal accel envelopes, mapped to openpilot Driving Personality toggle.
 # Breakpoints are speed in m/s; values are max accel in m/s².
 # Based on Tinkla Pedal profiles but reduced for feedforward architecture:
