@@ -12,6 +12,7 @@ from importlib.resources import as_file, files
 import numpy as np
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, RADIUS, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.soloist.now_playing import ELSEWHERE, elapsed_ms
 from openpilot.starpilot.system.starport.projection_layout import NOW_PLAYING_WIDGET, now_playing_size
@@ -34,7 +35,7 @@ COVER_TINT = (80, 78, 92)
 
 CONTROLS = ('shuffle', 'previous', 'play_pause', 'next', 'repeat')
 REPEAT_NEXT = {'off': 'context', 'context': 'track', 'track': 'off'}
-BIG_RADIUS = 40
+BIG_RADIUS = RADIUS   # the shared corner (shape.RADIUS); the small card is a pill
 PAD = 40
 SLOT = 96
 ROW_TOP = 160
@@ -398,7 +399,7 @@ class NowPlayingWidget:
 
   def _background(self, rect, radius, opacity, texture):
     if texture is None:
-      rl.draw_rectangle_rounded(rect, min(1.0, 2 * radius / min(rect.width, rect.height)), 24, rl.Color(*WASH, round(255 * opacity)))
+      draw_round_fill(rect, rl.Color(*WASH, round(255 * opacity)), PILL if 2 * radius >= min(rect.width, rect.height) else RADIUS)
       return
     tint = rl.Color(*COVER_TINT, round(255 * opacity))
     band = texture.height * rect.height / rect.width
@@ -442,8 +443,8 @@ class NowPlayingWidget:
     label = self._source_label(track)
     measured = self.text.measure(label, FontRole.SEMI_BOLD, 18, 'chip')
     chip = rl.Rectangle(x, cy - 18, 14 + 20 + 8 + measured.width + 14, 36)
-    rl.draw_rectangle_rounded(chip, 1.0, 16, CHIP)
-    rl.draw_rectangle_rounded_lines_ex(chip, 1.0, 16, 1, BORDER)
+    draw_round_fill(chip, CHIP, r=PILL)
+    draw_round_stroke(chip, BORDER, 1, r=PILL)
     _source_glyph(rl.Vector2(x + 24, cy), .85, track.get('source'))
     self.text.draw(label, FontRole.SEMI_BOLD, 18, x + 42, cy - measured.height / 2, TEXT, 'chip')
 
@@ -488,14 +489,14 @@ class NowPlayingWidget:
 
   def _seek_bar(self, rect, track):
     left, right, y = rect.x + PAD, rect.x + rect.width - PAD, rect.y + 112
-    rl.draw_rectangle_rounded(rl.Rectangle(left, y, right - left, 10), 1.0, 8, rl.Color(255, 255, 255, 46))
+    draw_round_fill(rl.Rectangle(left, y, right - left, 10), rl.Color(255, 255, 255, 46), r=PILL)
     duration = track.get('durationMs')
     if not duration:
       return
     elapsed = min(duration, elapsed_ms(track, self.clock() * 1000) if track.get('position') else 0)
     done = (right - left) * elapsed / duration
     if done > 0:
-      rl.draw_rectangle_rounded(rl.Rectangle(left, y, max(10, done), 10), 1.0, 8, TEXT)
+      draw_round_fill(rl.Rectangle(left, y, max(10, done), 10), TEXT, r=PILL)
     total = clock_text(duration)
     self.fonts.draw(clock_text(elapsed), FontRole.NORMAL, 16, left, y + 16, TIMES)
     self.fonts.draw(total, FontRole.NORMAL, 16, right - self.fonts.measure(total, FontRole.NORMAL, 16).width, y + 16, TIMES)
@@ -523,7 +524,7 @@ class NowPlayingWidget:
       h = rect.height
       self._background(rect, h / 2, opacity, None)
       if pressed > 0:
-        rl.draw_rectangle_rounded(rect, 1.0, 24, rl.Color(255, 255, 255, round(40 * pressed)))
+        draw_round_fill(rect, rl.Color(255, 255, 255, round(40 * pressed)), r=PILL)
       disc = rl.Vector2(rect.x + h / 2, rect.y + h / 2)
       rl.draw_circle_v(disc, PLAY_R, TEXT)
       if busy:
@@ -540,9 +541,9 @@ class NowPlayingWidget:
       measured = self.text.measure(text, role, size, slot)
       x = rect.x + max(PAD, (rect.width - measured.width) / 2)
       self._line(text, role, size, x, rect.y + cy, rect.width - 2 * PAD, color, slot)
-    rl.draw_rectangle_rounded(button, 1.0, 24, PRIMARY)
+    draw_round_fill(button, PRIMARY, r=PILL)
     if pressed > 0:
-      rl.draw_rectangle_rounded(button, 1.0, 24, rl.Color(255, 255, 255, round(50 * pressed)))
+      draw_round_fill(button, rl.Color(255, 255, 255, round(50 * pressed)), r=PILL)
     label = f'Play on {name}'
     room = button.width - 2 * 24 - 40
     content = 40 + min(room, self.text.measure(label, FontRole.SEMI_BOLD, 24, 'button').width)

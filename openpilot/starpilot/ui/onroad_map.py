@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.gps.acquisition import GpsAcquisition, acquisition_progress
 from openpilot.starpilot.gps.source import GPS_MAX_AGE_NS, PHONE_MAX_AGE_NS
@@ -964,8 +965,8 @@ class MapOverlay:
     pad = size * 0.55
     pill = rl.Rectangle(rect.x + (rect.width - text_width) / 2 - pad, rect.y + rect.height * CAR_ANCHOR + 38,
                         text_width + pad * 2, size * 1.55)
-    rl.draw_rectangle_rounded(pill, 0.5, 8, rl.Color(15, 13, 23, 255))
-    rl.draw_rectangle_rounded_lines_ex(pill, 0.5, 8, 1.5, rl.Color(150, 140, 200, 255))
+    draw_round_fill(pill, rl.Color(15, 13, 23, 255), r=PILL)
+    draw_round_stroke(pill, rl.Color(150, 140, 200, 255), 1.5, r=PILL)
     self.fonts.draw(text, FontRole.MEDIUM, size, pill.x + pad, pill.y + size * 0.27, rl.Color(240, 242, 250, 255))
 
   def _draw_attribution(self, rect: rl.Rectangle) -> None:
@@ -1004,8 +1005,8 @@ class MapOverlay:
     chip = rl.Rectangle(rect.x + rect.width - inset - 13 - 8 * scale - width, rect.y + inset - height / 2, width, height)
     if chip.x < rect.x + 4:
       return
-    rl.draw_rectangle_rounded(chip, 1.0, 10, rl.Color(15, 13, 23, 255))
-    rl.draw_rectangle_rounded_lines_ex(chip, 1.0, 10, 1.5, rl.Color(150, 140, 200, 255))
+    draw_round_fill(chip, rl.Color(15, 13, 23, 255), r=PILL)
+    draw_round_stroke(chip, rl.Color(150, 140, 200, 255), 1.5, r=PILL)
     self.fonts.draw(label, FontRole.SEMI_BOLD, size, chip.x + pad_x, chip.y + (height - measured.height) / 2, rl.Color(240, 242, 250, 255))
 
   def _draw_starting_navigation(self, rect: rl.Rectangle) -> None:
@@ -1028,7 +1029,7 @@ class MapOverlay:
                          for text, role, size in rows))
     height = (len(rows) * 32 + 22) * scale
     card = rl.Rectangle(rect.x + inset, rect.y + rect.height - inset - height, width, height)
-    rl.draw_rectangle_rounded(card, .2, 8, rl.Color(15, 13, 23, 255))
+    draw_round_fill(card, rl.Color(15, 13, 23, 255))
     y = card.y + 10 * scale
     for text, role, size in rows:
       measured = self.fonts.measure(text, role, size * scale)
@@ -1055,7 +1056,7 @@ class MapOverlay:
                          for text, role, size in rows))
     height = (len(rows) * 30 + 30) * scale
     card = rl.Rectangle(rect.x + inset, rect.y + rect.height - inset - height, width, height)
-    rl.draw_rectangle_rounded(card, .2, 8, rl.Color(15, 13, 23, 235))
+    draw_round_fill(card, rl.Color(15, 13, 23, 235))
     y = card.y + 10 * scale
     for text, role, size in rows:
       measured = self.fonts.measure(text, role, size * scale)
@@ -1063,9 +1064,9 @@ class MapOverlay:
                       rl.Color(225, 228, 238, 255))
       y += 30 * scale
     track = rl.Rectangle(card.x + padding, y + 2 * scale, card.width - 2 * padding, 6 * scale)
-    rl.draw_rectangle_rounded(track, 1, 8, rl.Color(66, 58, 82, 255))
+    draw_round_fill(track, rl.Color(66, 58, 82, 255), r=PILL)
     fill = rl.Rectangle(track.x, track.y, max(track.height, track.width * acquisition_progress(data.satellites)), track.height)
-    rl.draw_rectangle_rounded(fill, 1, 8, rl.Color(199, 174, 247, 255))
+    draw_round_fill(fill, rl.Color(199, 174, 247, 255), r=PILL)
 
   def close(self) -> None:
     self.reader.close()

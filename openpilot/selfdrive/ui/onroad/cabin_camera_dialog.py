@@ -1,5 +1,6 @@
 import numpy as np
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_stroke
 from openpilot.cereal.visionipc import VisionStreamType
 from openpilot.selfdrive.ui.onroad.cameraview import CameraView
 from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
@@ -69,13 +70,7 @@ class CabinCameraDialog(CameraView):
     box_size = 220
 
     line_color = rl.Color(255, 255, 255, int(alpha * 255))
-    rl.draw_rectangle_rounded_lines_ex(
-      rl.Rectangle(fbox_x - box_size / 2, fbox_y - box_size / 2, box_size, box_size),
-      35.0 / box_size / 2,
-      10,
-      10,
-      line_color,
-    )
+    draw_round_stroke(rl.Rectangle(fbox_x - box_size / 2, fbox_y - box_size / 2, box_size, box_size), line_color, 10)
 
   def _calc_frame_matrix(self, rect: rl.Rectangle) -> np.ndarray:
     driver_view_ratio = 2.0

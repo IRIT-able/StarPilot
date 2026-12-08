@@ -1,6 +1,6 @@
 """Quick Select geometry shared by native input, painting and layout metadata."""
 
-RADIUS = 28
+RADIUS = 16  # the drawn corner (shape.RADIUS); kept here so this module stays free of raylib
 ROW_BODY = (30, 842, 656, 208)
 COLUMN_BODY = (30, 378, 208, 672)
 ROW_BUTTONS = tuple((126 + index * 184, 858, 176, 176) for index in range(3))

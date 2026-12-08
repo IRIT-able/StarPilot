@@ -1,5 +1,6 @@
 """All connections: cellular and Wi-Fi strength plus Bluetooth status and device name."""
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, RADIUS, draw_round_fill
 
 from openpilot.starpilot.ui.network_signal import Signal, SignalFeed
 from openpilot.starpilot.ui.onroad_customization import SIGNAL_GRIDS, SIGNAL_SCALE, SIGNAL_WIDGET, SIGNAL_WIFI_NAME_GRID, signal_scale
@@ -40,13 +41,13 @@ def _arc(cx, cy, radius, width, start, end, color, s=1.0):
   rl.draw_ring(rl.Vector2(cx, cy), radius - width / 2, radius + width / 2, min(start, end), max(start, end), 24, color)
 
 
-def _pill(x, y, width, height, color, roundness=1.0, shadow=True, s=1.0):
+def _pill(x, y, width, height, color, r=PILL, shadow=True, s=1.0):
   if shadow:
     if color == DIM:
-      rl.draw_rectangle_rounded(rl.Rectangle(x, y, width, height), roundness, 12, DIM_BACK)
+      draw_round_fill(rl.Rectangle(x, y, width, height), DIM_BACK, r)
     else:
-      rl.draw_rectangle_rounded(rl.Rectangle(x, y + max(1.0, 1.5 * s), width, height), roundness, 12, SHADOW)
-  rl.draw_rectangle_rounded(rl.Rectangle(x, y, width, height), roundness, 12, color)
+      draw_round_fill(rl.Rectangle(x, y + max(1.0, 1.5 * s), width, height), SHADOW, r)
+  draw_round_fill(rl.Rectangle(x, y, width, height), color, r)
 
 
 def _dot(cx, cy, radius, color, s=1.0):
@@ -151,8 +152,7 @@ class SignalWidget:
       self._ring(signal, radios, x, y, background, show_bt, header)
       return
     width, height = SIGNAL_GRIDS[style]
-    radius = 28 if style == 'horizontal' else 24
-    rl.draw_rectangle_rounded(rl.Rectangle(x, y, width * S, (height + header) * S), radius * 2 / min(width, height + header), 24, background)
+    draw_round_fill(rl.Rectangle(x, y, width * S, (height + header) * S), background)
     if header:
       self._wifi_name(signal, x, y, width, style == 'horizontal')
     (self._lines if style == 'horizontal' else self._columns)(signal, radios, x, y + header * S, show_bt)
@@ -205,7 +205,7 @@ class SignalWidget:
     S = self.s
     devices = (signal.bt_devices or ('Connected',)) if show_bt and signal.bt == 'connected' else ()
     height = 140 if len(devices) > 1 else 122 if devices and show_bt else 102
-    _pill(x, y, 112 * S, (height + header) * S, background, 24 / 56, shadow=False)
+    _pill(x, y, 112 * S, (height + header) * S, background, RADIUS, shadow=False)
     if header:
       self._wifi_name(signal, x, y, 112)
       y += header * S

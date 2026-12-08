@@ -1,4 +1,5 @@
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 from collections.abc import Callable
 from openpilot.system.ui.lib.application import gui_app, FontWeight, TextAlignment
 from openpilot.system.ui.lib.multilang import tr
@@ -46,7 +47,7 @@ class MultiOptionDialog(Widget):
 
   def _render(self, rect):
     dialog_rect = rl.Rectangle(rect.x + MARGIN, rect.y + MARGIN, rect.width - 2 * MARGIN, rect.height - 2 * MARGIN)
-    rl.draw_rectangle_rounded(dialog_rect, 0.02, 20, rl.Color(30, 30, 30, 255))
+    draw_round_fill(dialog_rect, rl.Color(30, 30, 30, 255))
 
     content_rect = rl.Rectangle(dialog_rect.x + MARGIN, dialog_rect.y + MARGIN,
                                 dialog_rect.width - 2 * MARGIN, dialog_rect.height - 2 * MARGIN)

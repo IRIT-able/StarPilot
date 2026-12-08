@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import hashlib
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.appearance_preferences import CameraViewChoice
 from openpilot.starpilot.ui.navigation_icons import ASSETS, MANIFEST, icon_name
@@ -148,8 +149,8 @@ class NavigationCard:
   def _render_card(self, state, rect):
     nav = state.navigation
     compact = self.fonts.profile == Profile.COMPACT
-    rl.draw_rectangle_rounded(rect, .2, 8, rl.Color(15, 13, 23, 255 if compact else 245))
-    rl.draw_rectangle_rounded_lines_ex(rect, .2, 8, 2, rl.Color(160, 126, 220, 190))
+    draw_round_fill(rect, rl.Color(15, 13, 23, 255 if compact else 245))
+    draw_round_stroke(rect, rl.Color(160, 126, 220, 190), 2)
     icon = self._icon(icon_name('arrive' if nav.arrived else nav.maneuver_type, nav.modifier))
     if self.collapsed:
       size = 64 if compact else 100
@@ -203,10 +204,10 @@ class NavigationCard:
     if self._total > 0:
       thick = 5 if compact else 6
       bar = rl.Rectangle(rect.x + padding, bar_center - thick / 2, bar_right - (rect.x + padding), thick)
-      rl.draw_rectangle_rounded(bar, 1., 4, rl.Color(160, 126, 220, 60))
+      draw_round_fill(bar, rl.Color(160, 126, 220, 60), r=PILL)
       done = min(1., max(0., 1 - nav.remaining_distance_m / self._total))
       if done > 0:
-        rl.draw_rectangle_rounded(rl.Rectangle(bar.x, bar.y, max(thick, bar.width * done), thick), 1., 4, rl.Color(178, 150, 255, 255))
+        draw_round_fill(rl.Rectangle(bar.x, bar.y, max(thick, bar.width * done), thick), rl.Color(178, 150, 255, 255), r=PILL)
 
   def _lane_strip(self, lanes, x, y, right, height):
     """One cell per lane with the maneuver artwork for its arrow: usable lanes lit, the rest dim."""
@@ -216,7 +217,7 @@ class NavigationCard:
     size = height * .8
     for i, (active, directions, chosen) in enumerate(lanes):
       box = rl.Rectangle(x + i * (cell + gap), y, cell, height)
-      rl.draw_rectangle_rounded(box, .3, 6, rl.Color(78, 62, 128, 255) if active else rl.Color(34, 30, 46, 255))
+      draw_round_fill(box, rl.Color(78, 62, 128, 255) if active else rl.Color(34, 30, 46, 255))
       direction = chosen if active and chosen else (directions[0] if directions else 'straight')
       icon = self._icon(icon_name('turn', direction))
       rl.draw_texture_pro(icon, rl.Rectangle(0, 0, icon.width, icon.height),
@@ -233,7 +234,7 @@ class NavigationCard:
     label = 'Then'
     label_width = self.fonts.measure(label, FontRole.SEMI_BOLD, size - 4).width
     chip = rl.Rectangle(x, y - 4, label_width + size + 28, size + 8)
-    rl.draw_rectangle_rounded(chip, .5, 8, rl.Color(44, 37, 70, 255))
+    draw_round_fill(chip, rl.Color(44, 37, 70, 255), r=PILL)
     self.fonts.draw(label, FontRole.SEMI_BOLD, size - 4, x + 12, y + 1, rl.Color(199, 174, 247, 255))
     icon = self._icon(icon_name(nav.then_type, nav.then_modifier))
     rl.draw_texture_pro(icon, rl.Rectangle(0, 0, icon.width, icon.height),

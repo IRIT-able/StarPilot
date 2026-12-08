@@ -10,11 +10,11 @@ import math
 from pathlib import Path
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui import clip
 
 from openpilot.starpilot.ui.home_colors import draw_mode_banner_gradient, mode_atom_color
-from openpilot.starpilot.ui.home_geometry import outside_rounded_border
 from openpilot.starpilot.ui.home_state import HomeMode, HomeState
 from openpilot.starpilot.ui.moon import draw_moon
 from openpilot.starpilot.ui.home_stats import DriveStatsDashboard
@@ -134,7 +134,7 @@ class HomeView:
     self._label(detail, FontRole.MEDIUM, size, rl.Rectangle(x + brand.width, header.y, model.width, header.height))
     if state.stats is None:
       for rect in (rl.Rectangle(340, 145, 1005, 895), rl.Rectangle(1370, 295, 750, 745)):
-        rl.draw_rectangle_rounded(rect, 0.04, 12, rl.Color(18, 20, 29, 255))
+        draw_round_fill(rect, rl.Color(18, 20, 29, 255))
         self._label("Drive history unavailable", FontRole.MEDIUM, 36,
                     rl.Rectangle(rect.x + 30, rect.y + 30, rect.width - 60, 70), rl.GRAY)
     else:
@@ -144,8 +144,8 @@ class HomeView:
     self._mode_banner(state, rl.Rectangle(1370, 145, 750, 125))
     if not state.paired:
       pair = rl.Rectangle(1370, 300, 750, 130)
-      rl.draw_rectangle_rounded(pair, 0.16, 10, rl.Color(24, 47, 67, 255))
-      rl.draw_rectangle_rounded_lines_ex(pair, 0.16, 10, 4, rl.Color(87, 176, 229, 255))
+      draw_round_fill(pair, rl.Color(24, 47, 67, 255))
+      draw_round_stroke(pair, rl.Color(87, 176, 229, 255), 4)
       self._label("PAIR DEVICE", FontRole.SEMI_BOLD, 43,
                   rl.Rectangle(pair.x + 35, pair.y + 10, pair.width - 70, pair.height - 20))
 
@@ -167,22 +167,22 @@ class HomeView:
     for label, value, color, y in metrics:
       rect = rl.Rectangle(30, y, 240, 126)
       clip.begin_scissor_mode(34, y, 18, 126)
-      rl.draw_rectangle_rounded(rl.Rectangle(34, y + 4, 100, 118), 0.3, 10, color)
+      draw_round_fill(rl.Rectangle(34, y + 4, 100, 118), color)
       clip.end_scissor_mode()
-      outside_rounded_border(rect, 0.3, 10, 2, rl.Color(255, 255, 255, 85))
+      draw_round_stroke(rect, rl.Color(255, 255, 255, 85), 2)
       text_y = y + (63 - 2 * 35 * self.fonts.profile.font_scale)
       for text in (label, value):
         measured = self._measure(text, FontRole.SEMI_BOLD, 35)
         text_y += measured.height
         self._text(text, FontRole.SEMI_BOLD, 35, 52 + (218 - measured.width) / 2, text_y)
     if state.recording_audio:
-      rl.draw_rectangle_rounded(rl.Rectangle(170, 245, 75, 40), 1, 10, rl.Color(201, 34, 49, 255))
+      draw_round_fill(rl.Rectangle(170, 245, 75, 40), rl.Color(201, 34, 49, 255), r=PILL)
       self._icon("icons/microphone.png", 30, 30, 192.5, 250)
 
   def _mode_banner(self, state: HomeState, rect: rl.Rectangle):
     clip.begin_scissor_mode(int(rect.x), int(rect.y), int(rect.width), int(rect.height))
     draw_mode_banner_gradient(rect, state.mode)
-    outside_rounded_border(rect, 0.19, 10, 5, rl.BLACK)
+    draw_round_stroke(rect, rl.BLACK, 5)
     clip.end_scissor_mode()
     line_x = rect.x + rect.width - 130
     rl.draw_line_ex(rl.Vector2(line_x, rect.y), rl.Vector2(line_x, rect.y + rect.height), 3, rl.Color(0, 0, 0, 77))

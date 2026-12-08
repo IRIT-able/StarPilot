@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.home_state import DriveStatsData, DriveSummary
-from openpilot.starpilot.ui.home_geometry import outside_rounded_border
 from openpilot.starpilot.ui.presentation import BitmapFonts, FontRole
 
 CARD_COLOR = rl.Color(18, 20, 29, 255)
@@ -46,11 +46,11 @@ class DriveStatsDashboard:
 
   @staticmethod
   def _draw_card(rect: rl.Rectangle, accent: rl.Color | None = None) -> None:
-    rl.draw_rectangle_rounded(rect, 0.04, 12, CARD_COLOR)
-    outside_rounded_border(rect, 0.04, 12, 2, CARD_BORDER)
+    draw_round_fill(rect, CARD_COLOR)
+    draw_round_stroke(rect, CARD_BORDER, 2)
     if accent is not None:
       accent_rect = rl.Rectangle(rect.x + 18, rect.y + 12, rect.width - 36, 5)
-      rl.draw_rectangle_rounded(accent_rect, 1.0, 8, accent)
+      draw_round_fill(accent_rect, accent, r=PILL)
 
   @staticmethod
   def _draw_week_bar(rect: rl.Rectangle) -> None:
@@ -75,7 +75,7 @@ class DriveStatsDashboard:
 
   @staticmethod
   def _draw_record_icon(index: int, rect: rl.Rectangle) -> None:
-    rl.draw_rectangle_rounded(rect, 0.18, 8, rl.Color(40, 33, 68, 255))
+    draw_round_fill(rect, rl.Color(40, 33, 68, 255))
     cx = rect.x + rect.width / 2
     cy = rect.y + rect.height / 2
     color = PURPLE

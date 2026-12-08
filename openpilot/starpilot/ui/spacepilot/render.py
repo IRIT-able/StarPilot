@@ -4,6 +4,7 @@ import math
 import random
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 
 from openpilot.starpilot.ui.spacepilot.state import Flight, Phase
 from openpilot.system.ui.lib.application import FontWeight, gui_app
@@ -48,7 +49,7 @@ class SpaceRenderer:
 
   @staticmethod
   def panel(x: float, y: float, w: float, h: float, color) -> None:
-    rl.draw_rectangle_rounded(rl.Rectangle(x, y, w, h), .22, 8, color)
+    draw_round_fill(rl.Rectangle(x, y, w, h), color)
 
   def background(self, game: Flight) -> None:
     rl.draw_rectangle_gradient_v(0, 0, 1072, 480, rl.Color(16, 20, 48, 255), rl.Color(7, 15, 30, 255))

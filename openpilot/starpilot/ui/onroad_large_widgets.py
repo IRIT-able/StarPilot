@@ -88,7 +88,7 @@ class UnifiedSpeedWidget:
     if sources:
       row = rl.Rectangle(rect.x, rect.y + max(height, SOURCE_TOP) + (GAP if separate else 0), WIDTH, SOURCE_ROW_HEIGHT)
       if separate:
-        draw_control_card(row, fill=fill, border=border, border_width=1, roundness=.2)
+        draw_control_card(row, fill=fill, border=border, border_width=1)
       else:
         rl.draw_line_ex(rl.Vector2(rect.x + 1, row.y), rl.Vector2(rect.x + WIDTH - 1, row.y), 1, border)
       self._draw_sources(row, state)

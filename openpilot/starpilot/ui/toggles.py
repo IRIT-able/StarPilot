@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 
 from openpilot.starpilot.ui import clip
 
@@ -49,7 +50,7 @@ class TogglesView:
     return self.textures[filename]
 
   def render(self, state: TogglesState) -> None:
-    rl.draw_rectangle_rounded(rl.Rectangle(510, 10, 1640, 1060), 0.04, 30, rl.BLACK)
+    draw_round_fill(rl.Rectangle(510, 10, 1640, 1060), rl.BLACK)
     clip.begin_scissor_mode(550, 50, 1560, 980)
     try:
       for index, (title, icon, field) in enumerate(ROWS):
@@ -65,7 +66,7 @@ class TogglesView:
           for button_index, personality in enumerate(Personality):
             rect = rl.Rectangle(1305 + button_index * 275, top + 35, 255, 100)
             selected = state.personality == personality
-            rl.draw_rectangle_rounded(rect, 1, 20, rl.Color(51, 171, 76, 255) if selected else rl.Color(57, 57, 57, 255))
+            draw_round_fill(rect, rl.Color(51, 171, 76, 255) if selected else rl.Color(57, 57, 57, 255), r=PILL)
             label = personality.value.capitalize()
             size = self.fonts.measure(label, FontRole.MEDIUM, 40)
             self.fonts.draw(label, FontRole.MEDIUM, 40, rect.x + (rect.width - size.width) / 2,
@@ -75,8 +76,7 @@ class TogglesView:
           if ToggleKey(field) in state.unavailable:
             self.fonts.draw("N/A", FontRole.MEDIUM, 38, 1960, top + 65, rl.GRAY)
             continue
-          rl.draw_rectangle_rounded(rl.Rectangle(1955, top + 55, 150, 60), 1, 10,
-                                    rl.Color(51, 171, 76, 255) if enabled else rl.Color(57, 57, 57, 255))
+          draw_round_fill(rl.Rectangle(1955, top + 55, 150, 60), rl.Color(51, 171, 76, 255) if enabled else rl.Color(57, 57, 57, 255), r=PILL)
           rl.draw_circle(2070 if enabled else 1990, top + 85, 40, rl.WHITE)
         if index < len(ROWS) - 1:
           rl.draw_line(590, top + 170, 2070, top + 170, rl.GRAY)

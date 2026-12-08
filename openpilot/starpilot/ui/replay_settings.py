@@ -440,9 +440,8 @@ class ReplayPage(Widget):
     left = max(100, min(2060 - width, head_x - width / 2)) if large else 8
     top, height = (784, 62) if large else (8, 42)
     bounds = rl.Rectangle(left, top, width, height)
-    radius = 14 if large else 10
-    draw_rounded_fill(bounds, rl.Color(8, 8, 10, 245), radius_px=radius)
-    draw_rounded_stroke(bounds, TEXT_MUTED, radius_px=radius)
+    draw_rounded_fill(bounds, rl.Color(8, 8, 10, 245))
+    draw_rounded_stroke(bounds, TEXT_MUTED)
     if large:
       rl.draw_line(round(head_x), top + height + 4, round(head_x), 868, TEXT_MUTED)
     color = rl.Color(*entry['rgb'], 255) if entry else TEXT_MUTED
@@ -502,7 +501,7 @@ class ReplayPage(Widget):
   def _render_route_row(self, row, y, left, pressed):
     x, right = left + 55, 2094
     if row.page and pressed == FeatureUiAction('open', row):
-      draw_rounded_fill(rl.Rectangle(left + 25, y + 2, 2100 - left, FEATURE_ROW_HEIGHT - 8), CONTROL_PRESSED_BG, radius_px=12)
+      draw_rounded_fill(rl.Rectangle(left + 25, y + 2, 2100 - left, FEATURE_ROW_HEIGHT - 8), CONTROL_PRESSED_BG)
     rl.draw_line(x, y + FEATURE_ROW_HEIGHT - 3, right, y + FEATURE_ROW_HEIGHT - 3, ROW_SEPARATOR)
     width = right - x - (360 if row.page else 0)
     detail = ' - '.join(part for part in (row.value, row.reason) if part)

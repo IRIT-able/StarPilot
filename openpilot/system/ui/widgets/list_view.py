@@ -1,6 +1,7 @@
 import math
 import os
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 from collections.abc import Callable
 from abc import ABC
 from openpilot.system.ui.lib.application import gui_app, FontWeight, MousePos, TextAlignment, TextAlignmentVertical
@@ -248,7 +249,7 @@ class MultipleButtonAction(ItemAction):
         bg_color = rl.Color(bg_color.r, bg_color.g, bg_color.b, BUTTON_DISABLED_BACKGROUND_COLORS[ButtonStyle.PILL].a)
 
       # Draw button
-      rl.draw_rectangle_rounded(button_rect, 1.0, 20, bg_color)
+      draw_round_fill(button_rect, bg_color, r=PILL)
 
       # Draw text
       text = _resolve_value(_text, "")

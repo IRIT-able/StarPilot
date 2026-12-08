@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.starpilot.conditional_mode.policy import ModeChoice
@@ -61,8 +62,8 @@ def draw_curve_road_icon(rect: rl.Rectangle) -> None:
 def draw_stop_light_icon(rect: rl.Rectangle) -> None:
   cx, cy = rect.x + rect.width / 2, rect.y + rect.height / 2
   housing = rl.Rectangle(cx - 13, cy - 29, 26, 58)
-  rl.draw_rectangle_rounded(housing, 0.32, 8, rl.Color(20, 24, 27, 255))
-  rl.draw_rectangle_rounded_lines_ex(housing, 0.32, 8, 2, rl.WHITE)
+  draw_round_fill(housing, rl.Color(20, 24, 27, 255))
+  draw_round_stroke(housing, rl.WHITE, 2)
   for y, fill in ((cy - 18, rl.Color(230, 52, 66, 255)),
                   (cy, rl.Color(69, 54, 30, 255)),
                   (cy + 18, rl.Color(28, 63, 44, 255))):

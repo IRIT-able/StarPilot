@@ -3,6 +3,7 @@ from __future__ import annotations
 import abc
 import math
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 from collections.abc import Callable
 from openpilot.system.ui.widgets import Widget
 from openpilot.common.filter_simple import BounceFilter, FirstOrderFilter
@@ -72,8 +73,8 @@ class NavBar(Widget):
     alpha = _update_filter(self._alpha_filter, self._alpha, _frame_dt(self._alpha_filter.dt))
 
     # white bar with black border
-    rl.draw_rectangle_rounded(self._rect, 1.0, 6, rl.Color(255, 255, 255, int(255 * 0.9 * alpha)))
-    rl.draw_rectangle_rounded_lines_ex(self._rect, 1.0, 6, 2, rl.Color(0, 0, 0, int(255 * 0.3 * alpha)))
+    draw_round_fill(self._rect, rl.Color(255, 255, 255, int(255 * 0.9 * alpha)), r=PILL)
+    draw_round_stroke(self._rect, rl.Color(0, 0, 0, int(255 * 0.3 * alpha)), 2, r=PILL)
 
 
 class NavWidget(Widget, abc.ABC):

@@ -3,10 +3,10 @@
 from pathlib import Path
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui import clip
 
-from openpilot.starpilot.ui.home_geometry import outside_rounded_border
 from openpilot.starpilot.ui.presentation import BitmapFonts, FontRole, Profile
 from openpilot.starpilot.ui.settings_assets import SettingsAssets
 from openpilot.starpilot.ui.settings_geometry import ACCENT, constellation, draw_constellation_nodes, draw_hud_background, draw_settings_header
@@ -68,10 +68,10 @@ class SettingsView:
     width = 500 if state.sidebar_expanded else 0
     rl.draw_rectangle_rec(rl.Rectangle(0, 0, width, 1080), rl.BLACK)
     rl.draw_rectangle_rec(rl.Rectangle(0, 0, 2, 1080), rl.Color(139, 92, 246, 55))
-    rl.draw_rectangle_rounded(rl.Rectangle(-40, 501, 90, 160), 0.5, 30, rl.Color(139, 92, 246, 30))
+    draw_round_fill(rl.Rectangle(-40, 501, 90, 160), rl.Color(139, 92, 246, 30))
     tab = rl.Rectangle(-30, 511, 70, 140)
-    rl.draw_rectangle_rounded(tab, 0.5, 30, rl.Color(139, 92, 246, 60))
-    outside_rounded_border(tab, 0.5, 30, 2, rl.Color(139, 92, 246, 160))
+    draw_round_fill(tab, rl.Color(139, 92, 246, 60))
+    draw_round_stroke(tab, rl.Color(139, 92, 246, 160), 2)
     sign = 1 if state.sidebar_expanded else -1
     points = (rl.Vector2(20 + sign * 12, 557), rl.Vector2(20 - sign * 12, 581), rl.Vector2(20 + sign * 12, 605))
     for color, thickness in ((rl.Color(255, 255, 255, 35), 7), (rl.WHITE, 2.8)):
@@ -79,7 +79,7 @@ class SettingsView:
       rl.draw_line_ex(points[1], points[2], thickness, color)
     if not state.sidebar_expanded:
       return
-    rl.draw_rectangle_rounded(rl.Rectangle(150, 60, 200, 200), 1, 20, rl.Color(41, 41, 41, 255))
+    draw_round_fill(rl.Rectangle(150, 60, 200, 200), rl.Color(41, 41, 41, 255), r=PILL)
     texture = self.assets.image("icons/backspace.png", 70, 70)
     rl.draw_texture_pro(texture, rl.Rectangle(0, 0, 70, 70), rl.Rectangle(215, 125, 70, 70), rl.Vector2(0, 0), 0, rl.WHITE)
     for index, (destination, text) in enumerate(RAIL):
@@ -124,8 +124,8 @@ class SettingsView:
     rl.draw_texture_pro(indicator, rl.Rectangle(0, 0, 96, 48), rl.Rectangle(0, max(viewport.y, 0) + 216, 100, 48),
                         rl.Vector2(0, 0), 0, rl.Color(255, 255, 255, 114))
     bar = rl.Rectangle(165.5, state.nav_bar_y, 205, 8)
-    rl.draw_rectangle_rounded(bar, 1, 6, rl.Color(255, 255, 255, int(255 * 0.9 * state.nav_bar_alpha)))
-    outside_rounded_border(bar, 1, 6, 2, rl.Color(0, 0, 0, int(255 * 0.3 * state.nav_bar_alpha)))
+    draw_round_fill(bar, rl.Color(255, 255, 255, int(255 * 0.9 * state.nav_bar_alpha)), r=PILL)
+    draw_round_stroke(bar, rl.Color(0, 0, 0, int(255 * 0.3 * state.nav_bar_alpha)), 2, r=PILL)
 
   def close(self) -> None:
     self.assets.close()

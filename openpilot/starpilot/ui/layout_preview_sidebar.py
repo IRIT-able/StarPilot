@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.presentation import BitmapFonts, FontRole
 
@@ -48,9 +49,9 @@ def render_sidebar(fonts: BitmapFonts, frame: rl.Rectangle,
   for rect, metric in zip(metric_rects(frame, len(metrics)), metrics, strict=True):
     color = rl.Color(*metric.color, 255)
     edge = rl.Rectangle(rect.x + METRIC_WIDTH - 104, rect.y + 4, 100, 118)
-    rl.draw_rectangle_rounded(edge, 0.3, 10, color)
+    draw_round_fill(edge, color)
     rl.draw_rectangle_rec(rl.Rectangle(edge.x, rect.y, 82, rect.height), rl.BLACK)
-    rl.draw_rectangle_rounded_lines_ex(rect, 0.3, 10, 2, rl.Color(255, 255, 255, 85))
+    draw_round_stroke(rect, rl.Color(255, 255, 255, 85), 2)
     lines = (metric.label, metric.value) if metric.value else (metric.label,)
     fitted = []
     for line in lines:

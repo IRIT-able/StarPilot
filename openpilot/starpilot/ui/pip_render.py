@@ -7,6 +7,7 @@ import time
 from typing import TYPE_CHECKING
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_stroke
 
 from openpilot.common.hardware import COMMA_HARDWARE
 from openpilot.starpilot.ui.camera_availability import CameraAvailability
@@ -325,4 +326,4 @@ class PiPRenderer:
       rl.draw_ring(rl.Vector2(rect.x + radius, rect.y + radius), max(0, radius - 3), radius,
                    0, 360, 64, rl.Color(255, 60, 60, 255) if warning else rl.Color(94, 229, 238, 255))
     elif warning:
-      rl.draw_rectangle_rounded_lines_ex(target, 0.44, 16, 4, rl.Color(255, 60, 60, 255))
+      draw_round_stroke(target, rl.Color(255, 60, 60, 255), 4)

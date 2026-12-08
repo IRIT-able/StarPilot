@@ -8,12 +8,12 @@ import math
 from collections.abc import Callable
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.appearance_preferences import CameraViewChoice
 from openpilot.starpilot.ui.onroad_customization import CEM_GAUGE_FRAME, CEM_GAUGE_INSET, PROFILES, widget_size
-from openpilot.starpilot.ui.onroad_favorites_geometry import COLUMN_BODY, ROW_BODY, RADIUS, contains, intersects, rounded_contains, shelf_geometry
+from openpilot.starpilot.ui.onroad_favorites_geometry import COLUMN_BODY, ROW_BODY, contains, intersects, rounded_contains, shelf_geometry
 from openpilot.starpilot.ui.onroad_state import AlertSize, manual_slc_confirmation
-from openpilot.starpilot.ui.onroad_widget_style import roundness_for
 from openpilot.starpilot.ui.presentation import FontRole, Profile
 
 SHELF_COLORS = {name: rl.Color(*rgb, 255) for name, rgb in {
@@ -422,10 +422,9 @@ class OnroadFavorites:
     for expansion, opacity in ((8, 22), (4, 44)):
       glow = rl.Rectangle(panel.x - expansion, panel.y - expansion,
                           panel.width + 2 * expansion, panel.height + 2 * expansion)
-      rl.draw_rectangle_rounded_lines_ex(glow, 0.16, 12, 2,
-                                         rl.Color(188, 132, 255, round(opacity * (1 - progress) * alpha)))
-    rl.draw_rectangle_rounded(panel, 0.16, 12, rl.Color(0, 0, 0, round(178 * alpha)))
-    rl.draw_rectangle_rounded_lines_ex(panel, 0.16, 12, 3, accent)
+      draw_round_stroke(glow, rl.Color(188, 132, 255, round(opacity * (1 - progress) * alpha)), 2)
+    draw_round_fill(panel, rl.Color(0, 0, 0, round(178 * alpha)))
+    draw_round_stroke(panel, accent, 3)
     label, value = self.feedback_text
     size = 18
     for candidate in range(30, 17, -1):
@@ -470,8 +469,8 @@ class OnroadFavorites:
     (x, y, width, height), buttons, _ = shelf_geometry(self.vertical)
     lift = round(12 * (1 - self.progress))
     body = rl.Rectangle(x, y + lift, width, height)
-    rl.draw_rectangle_rounded(body, roundness_for(body, RADIUS), 12, self._color('surface'))
-    rl.draw_rectangle_rounded_lines_ex(body, roundness_for(body, RADIUS), 12, 2, self._color('outline'))
+    draw_round_fill(body, self._color('surface'))
+    draw_round_stroke(body, self._color('outline'), 2)
     for index, (bx, by, bw, bh) in enumerate(buttons):
       by += lift
       if index:
@@ -484,7 +483,7 @@ class OnroadFavorites:
       editing = self.editing == index
       if editing or self.press_target == ('slot', index):
         fill = rl.Rectangle(bx + 4, by + 4, bw - 8, bh - 8)
-        rl.draw_rectangle_rounded(fill, roundness_for(fill, 18), 10, self._color('editing' if editing else 'pressed'))
+        draw_round_fill(fill, self._color('editing' if editing else 'pressed'))
       label = ('Remove shortcut' if editing else (slot.get('label') or slot.get('key') or '') if configured else 'Add shortcut')
       value = 'Tap again' if editing else slot.get('state_label', 'Unavailable') if configured else 'Configure'
       if not available:
@@ -512,7 +511,7 @@ class OnroadFavorites:
       if any(intersects(box, area) for area in self._protected):
         continue
       rect = rl.Rectangle(*box)
-      rl.draw_rectangle_rounded(rect, roundness_for(rect, 16), 10, SHELF_COLORS['surface'])
+      draw_round_fill(rect, SHELF_COLORS['surface'])
       self._ink('Quick Select needs space', 24, box[0] + 16, box[1] + 12, SHELF_COLORS['caution'])
       self._ink('Adjust speed widgets in Layout', 22, box[0] + 16, box[1] + 42, SHELF_COLORS['secondary'], FontRole.MEDIUM)
       break
@@ -523,8 +522,8 @@ class OnroadFavorites:
     panel, close, cells, prev, nxt = self.picker_geometry()
     rl.draw_rectangle_rec(rl.Rectangle(*self.rect), rl.Color(4, 4, 10, 188))
     rect = rl.Rectangle(*panel)
-    rl.draw_rectangle_rounded(rect, min(1, 68 * s / min(rect.width, rect.height)), 16, rl.Color(13, 11, 23, 236))
-    rl.draw_rectangle_rounded_lines_ex(rect, 0.08, 16, 2 * s, rl.Color(214, 192, 255, 166))
+    draw_round_fill(rect, rl.Color(13, 11, 23, 236))
+    draw_round_stroke(rect, rl.Color(214, 192, 255, 166), 2 * s)
     self._text(f"Assign Favorite {self.selected + 1}", 50 * s, panel[0] + 36 * s, panel[1] + 26 * s, rl.WHITE)
     self._text("×", 50 * s, close[0] + 50 * s, close[1] + 38 * s, rl.WHITE)
     options = self.data.get("options", [])
@@ -533,9 +532,9 @@ class OnroadFavorites:
       if option >= len(options):
         break
       r = rl.Rectangle(*cell)
-      rl.draw_rectangle_rounded(r, 0.1, 16, rl.Color(24, 18, 40, 255))
-      rl.draw_rectangle_rounded_lines_ex(r, 0.1, 16, 2 * s, rl.Color(161, 112, 255, 100))
+      draw_round_fill(r, rl.Color(24, 18, 40, 255))
+      draw_round_stroke(r, rl.Color(161, 112, 255, 100), 2 * s)
       self._text(self._fit(options[option]["label"], 32 * s, r.width - 32 * s), 32 * s, r.x + 16 * s, r.y + 24 * s, rl.WHITE)
     for label, rect in (("Previous", prev), ("Next", nxt)):
-      rl.draw_rectangle_rounded(rl.Rectangle(*rect), 0.18, 16, rl.Color(42, 28, 64, 255))
+      draw_round_fill(rl.Rectangle(*rect), rl.Color(42, 28, 64, 255))
       self._text(label, 28 * s, rect[0] + 20 * s, rect[1] + 28 * s, rl.WHITE)

@@ -1,4 +1,5 @@
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 from enum import IntEnum
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -75,12 +76,11 @@ class ActionButton(Widget):
     self._rect.width = max(text_size.x + 60 * 2, self._min_width)
     self._rect.height = AlertConstants.BUTTON_HEIGHT
 
-    roundness = AlertConstants.BORDER_RADIUS / self._rect.height
     bg_color = AlertColors.BUTTON if self._style == ButtonStyle.LIGHT else AlertColors.SNOOZE_BG
     if self.is_pressed:
       bg_color = AlertColors.BUTTON_PRESSED if self._style == ButtonStyle.LIGHT else AlertColors.SNOOZE_BG_PRESSED
 
-    rl.draw_rectangle_rounded(self._rect, roundness, 10, bg_color)
+    draw_round_fill(self._rect, bg_color)
 
     # center text
     color = rl.WHITE if self._style == ButtonStyle.DARK else rl.BLACK
@@ -150,7 +150,7 @@ class AbstractAlert(Widget, ABC):
     pass
 
   def _render(self, rect: rl.Rectangle):
-    rl.draw_rectangle_rounded(rect, AlertConstants.BORDER_RADIUS / rect.height, 10, AlertColors.BACKGROUND)
+    draw_round_fill(rect, AlertColors.BACKGROUND)
 
     footer_height = AlertConstants.BUTTON_HEIGHT + AlertConstants.SPACING
     content_height = rect.height - 2 * AlertConstants.MARGIN - footer_height
@@ -307,8 +307,7 @@ class OffroadAlert(AbstractAlert):
         alert_item_height,
       )
 
-      roundness = AlertConstants.BORDER_RADIUS / min(alert_rect.height, alert_rect.width)
-      rl.draw_rectangle_rounded(alert_rect, roundness, 10, bg_color)
+      draw_round_fill(alert_rect, bg_color)
 
       text_x = alert_rect.x + AlertConstants.ALERT_INSET
       text_y = alert_rect.y + AlertConstants.ALERT_INSET

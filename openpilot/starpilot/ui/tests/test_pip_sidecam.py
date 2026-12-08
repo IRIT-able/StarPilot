@@ -345,13 +345,14 @@ def test_renderer_uses_saved_widget_position_and_removal_deactivates_camera():
 def test_curved_pip_draws_red_rim_only_for_warning():
   renderer = PiPRenderer("curved", Mock(spec=PiPStream), frame_availability=Mock())
   frame = SimpleNamespace(width=100, height=100, stride=100)
-  with patch.object(pip_render, "rl") as graphics, patch.object(pip_render, "COMMA_HARDWARE", False):
+  with patch.object(pip_render, "rl"), patch.object(pip_render, "draw_round_stroke") as rim, \
+       patch.object(pip_render, "COMMA_HARDWARE", False):
     renderer._draw(Mock(), Mock(), frame, Rect(10, 20, 200, 100), 0, 0, 50, False, warning=True)
-    graphics.draw_rectangle_rounded_lines_ex.assert_called_once()
-    assert graphics.draw_rectangle_rounded_lines_ex.call_args.args[1:4] == (0.44, 16, 4)
-    graphics.draw_rectangle_rounded_lines_ex.reset_mock()
+    rim.assert_called_once()
+    assert rim.call_args.args[2] == 4   # the shared corner radius (shape.RADIUS), 4 px wide
+    rim.reset_mock()
     renderer._draw(Mock(), Mock(), frame, Rect(10, 20, 200, 100), 0, 0, 50, False)
-    graphics.draw_rectangle_rounded_lines_ex.assert_not_called()
+    rim.assert_not_called()
 
 
 def test_renderer_c4_uses_recent_side_and_keeps_camera_warm_while_hidden():

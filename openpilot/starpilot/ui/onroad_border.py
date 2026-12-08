@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_stroke
 
 from openpilot.starpilot.ui import clip
 from openpilot.system.ui.lib.application import gui_app
@@ -43,7 +44,7 @@ def render_compact_half_borders(state: OnroadState, time_s: float) -> None:
       continue
     clip.begin_scissor_mode(x, 0, width, 240)
     try:
-      rl.draw_rectangle_rounded_lines_ex(border, 0.12, 16, 8, color)
+      draw_round_stroke(border, color, 8)
     finally:
       clip.end_scissor_mode()
 
@@ -57,7 +58,7 @@ def render_large_half_borders(state: OnroadState, time_s: float, content: rl.Rec
       continue
     clip.begin_scissor_mode(x, 0, width, frame_height)
     try:
-      rl.draw_rectangle_rounded_lines_ex(content, 0.12, 10, 30, color)
+      draw_round_stroke(content, color, 30)
     finally:
       clip.end_scissor_mode()
 

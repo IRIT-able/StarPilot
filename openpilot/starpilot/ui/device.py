@@ -1,6 +1,7 @@
 """Captured large Device panel presentation from explicitly supplied state."""
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 
 from openpilot.starpilot.ui import clip
 
@@ -25,7 +26,7 @@ class DeviceView:
     self.fonts = fonts
 
   def render(self, state: DeviceState) -> None:
-    rl.draw_rectangle_rounded(rl.Rectangle(510, 10, 1640, 1060), 0.04, 30, rl.BLACK)
+    draw_round_fill(rl.Rectangle(510, 10, 1640, 1060), rl.BLACK)
     clip.begin_scissor_mode(550, 50, 1560, 980)
     try:
       for index, title in enumerate(ROW_TITLES):
@@ -44,7 +45,7 @@ class DeviceView:
           request = BUTTON_ROWS[index - 2][0]
           x, y, width, height = button_rect(request)
           enabled = request_enabled(request, state)
-          rl.draw_rectangle_rounded(rl.Rectangle(x, y, width, height), 1, 10, BUTTON_GRAY if enabled else BUTTON_DISABLED)
+          draw_round_fill(rl.Rectangle(x, y, width, height), BUTTON_GRAY if enabled else BUTTON_DISABLED, r=PILL)
           label = "OPEN" if request == DeviceRequest.OPEN_GALAXY and state.galaxy_local_only else (
             "MANAGE" if request == DeviceRequest.OPEN_GALAXY and state.galaxy_paired else BUTTON_TEXT[index - 2])
           label_size = self.fonts.measure(label, FontRole.MEDIUM, 35)

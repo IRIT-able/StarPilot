@@ -1,4 +1,5 @@
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 from dataclasses import dataclass
 from openpilot.common.constants import CV
 from openpilot.selfdrive.ui.onroad.exp_button import ExpButton
@@ -137,8 +138,8 @@ class HudRenderer(Widget):
     y = rect.y + 45
 
     set_speed_rect = rl.Rectangle(x, y, set_speed_width, UI_CONFIG.set_speed_height)
-    rl.draw_rectangle_rounded(set_speed_rect, 0.35, 10, COLORS.BLACK_TRANSLUCENT)
-    rl.draw_rectangle_rounded_lines_ex(set_speed_rect, 0.35, 10, 6, COLORS.BORDER_TRANSLUCENT)
+    draw_round_fill(set_speed_rect, COLORS.BLACK_TRANSLUCENT)
+    draw_round_stroke(set_speed_rect, COLORS.BORDER_TRANSLUCENT, 6)
 
     max_color = COLORS.GREY
     set_speed_color = COLORS.DARK_GREY

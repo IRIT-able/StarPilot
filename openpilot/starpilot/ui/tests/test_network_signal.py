@@ -149,10 +149,10 @@ def test_signal_draws_at_its_size_percentage():
   widget.preview = Signal(2, 4, 'wifi', 'LTE', 'connected', ('iPhone 15',))
   document = default_document()
   document['layouts']['large'][SIGNAL_WIDGET].update(enabled=True, scale=30)
-  with patch.object(onroad_signal, 'rl') as rl:
+  with patch.object(onroad_signal, 'draw_round_fill') as fill, patch.object(onroad_signal, 'rl') as rl:
     rl.Rectangle = lambda *args: args
     widget.render(NS(customization=document, alert=NS(size='none')))
-  assert rl.draw_rectangle_rounded.call_args_list[0].args[0][2:] == pytest.approx((112 * SIGNAL_SCALE * .3, 122 * SIGNAL_SCALE * .3))
+  assert fill.call_args_list[0].args[0][2:] == pytest.approx((112 * SIGNAL_SCALE * .3, 122 * SIGNAL_SCALE * .3))
   assert all(call.args[2] == pytest.approx(15 * SIGNAL_SCALE * .3)
              for call in fonts.draw.call_args_list)
 
@@ -169,7 +169,7 @@ def test_all_styles_render_bluetooth_status_and_device_name(style):
   widget.preview = Signal(2, 4, 'wifi', '5G', 'connected', ('iPhone 15',))
   document = default_document()
   document['layouts']['large'][SIGNAL_WIDGET].update(enabled=True, size=style)
-  with patch.object(onroad_signal, 'rl'):
+  with patch.object(onroad_signal, 'draw_round_fill'), patch.object(onroad_signal, 'rl'):
     widget.render(NS(customization=document, alert=NS(size='none')))
   drawn = [call.args[0] for call in fonts.draw.call_args_list]
   assert 'iPhone 15' in drawn
@@ -177,7 +177,7 @@ def test_all_styles_render_bluetooth_status_and_device_name(style):
 
   fonts.draw.reset_mock()
   widget.preview = Signal(2, 4, 'wifi', '5G', 'connected', ('iPhone 15', 'AirPods'))
-  with patch.object(onroad_signal, 'rl'):
+  with patch.object(onroad_signal, 'draw_round_fill'), patch.object(onroad_signal, 'rl'):
     widget.render(NS(customization=document, alert=NS(size='none')))
   drawn_multi = [call.args[0] for call in fonts.draw.call_args_list]
   assert any('iPhone' in text and ('AirPods' in text or '+1' in text) for text in drawn_multi) or ('iPhone 15' in drawn_multi and 'AirPods' in drawn_multi)
@@ -210,7 +210,7 @@ def test_bluetooth_toggle_defaults_on_and_hides_bluetooth_when_off():
     fonts.draw.reset_mock()
     doc = default_document()
     doc['layouts']['large'][SIGNAL_WIDGET].update(enabled=True, size=style, bluetooth=False)
-    with patch.object(onroad_signal, 'rl') as rl:
+    with patch.object(onroad_signal, 'draw_round_fill') as fill, patch.object(onroad_signal, 'rl') as rl:
       rl.Rectangle = lambda *args: args
       widget.render(NS(customization=doc, alert=NS(size='none')))
     drawn = [call.args[0] for call in fonts.draw.call_args_list]
@@ -218,7 +218,7 @@ def test_bluetooth_toggle_defaults_on_and_hides_bluetooth_when_off():
     assert 'Connected' not in drawn
     if style == 'ring':
       from openpilot.starpilot.ui.onroad_customization import SIGNAL_SCALE
-      assert rl.draw_rectangle_rounded.call_args_list[0].args[0][3] == pytest.approx(102 * SIGNAL_SCALE)
+      assert fill.call_args_list[0].args[0][3] == pytest.approx(102 * SIGNAL_SCALE)
 
 
 @pytest.mark.parametrize('style,grid', [('ring', (88, 88)), ('horizontal', (268, 84)), ('vertical', (96, 160))])
@@ -257,7 +257,7 @@ def test_horizontal_bluetooth_name_does_not_overlap_status():
   document = default_document()
   placed = document['layouts']['large'][SIGNAL_WIDGET]
   placed.update(enabled=True, size='horizontal')
-  with patch.object(onroad_signal, 'rl'):
+  with patch.object(onroad_signal, 'draw_round_fill'), patch.object(onroad_signal, 'rl'):
     widget.render(NS(customization=document, alert=NS(size='none')))
   drawn = [call.args for call in fonts.draw.call_args_list]
   assert 'Connected' not in [args[0] for args in drawn]
@@ -308,6 +308,6 @@ def test_wifi_name_toggle_defaults_off_and_adds_a_header_row():
         fonts.draw.reset_mock()
         doc = default_document()
         doc['layouts']['large'][SIGNAL_WIDGET].update(enabled=True, size=style, wifiName=enabled)
-        with patch.object(onroad_signal, 'rl'):
+        with patch.object(onroad_signal, 'draw_round_fill'), patch.object(onroad_signal, 'rl'):
           widget.render(NS(customization=doc, alert=NS(size='none')))
         assert (shown in [call.args[0] for call in fonts.draw.call_args_list]) is enabled

@@ -2,6 +2,7 @@ from collections.abc import Callable
 from enum import IntEnum
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, RADIUS, draw_round_fill, draw_round_stroke
 
 from openpilot.system.ui.lib.application import gui_app, FontWeight, MousePos, TextAlignment
 from openpilot.system.ui.widgets import Widget
@@ -84,6 +85,11 @@ BUTTON_DISABLED_BACKGROUND_COLORS = {
 }
 
 
+
+def _corner(rect, border_radius) -> float:
+  """A button asking for fully round ends stays a pill; every other button gets the shared corner."""
+  return PILL if 2 * border_radius >= min(rect.width, rect.height) else RADIUS
+
 class Button(Widget):
   def __init__(self,
                text: str | Callable[[], str],
@@ -130,12 +136,12 @@ class Button(Widget):
       self._label.set_text_color(BUTTON_DISABLED_TEXT_COLORS.get(self._button_style, rl.Color(228, 228, 228, 51)))
 
   def _render(self, _):
-    roundness = self._border_radius / (min(self._rect.width, self._rect.height) / 2)
+    r = _corner(self._rect, self._border_radius)
     if self._button_style == ButtonStyle.TRANSPARENT_WHITE_BORDER:
-      rl.draw_rectangle_rounded(self._rect, roundness, 10, rl.BLACK)
-      rl.draw_rectangle_rounded_lines_ex(self._rect, roundness, 10, 2, rl.WHITE)
+      draw_round_fill(self._rect, rl.BLACK, r)
+      draw_round_stroke(self._rect, rl.WHITE, 2, r)
     else:
-      rl.draw_rectangle_rounded(self._rect, roundness, 10, self._background_color)
+      draw_round_fill(self._rect, self._background_color, r)
     self._label.render(self._rect)
 
 
@@ -168,8 +174,7 @@ class ButtonRadio(Button):
       self._background_color = BUTTON_BACKGROUND_COLORS[ButtonStyle.NORMAL]
 
   def _render(self, _):
-    roundness = self._border_radius / (min(self._rect.width, self._rect.height) / 2)
-    rl.draw_rectangle_rounded(self._rect, roundness, 10, self._background_color)
+    draw_round_fill(self._rect, self._background_color, _corner(self._rect, self._border_radius))
     self._label.render(self._rect)
 
     if self._icon and self.selected:

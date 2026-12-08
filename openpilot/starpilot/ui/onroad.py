@@ -14,6 +14,7 @@ import json
 from typing import Protocol
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.onroad_rear_fog import render_rear_fog
 from openpilot.starpilot.ui import clip
@@ -202,8 +203,8 @@ class OnroadView:
       return
     large = self.fonts.profile == Profile.LARGE
     panel = rl.Rectangle(65, 966, 570, 74) if large else rl.Rectangle(8, 194, 310, 40)
-    rl.draw_rectangle_rounded(panel, 0.18, 6, rl.Color(12, 24, 32, 245))
-    rl.draw_rectangle_rounded_lines_ex(panel, 0.18, 6, 2, rl.Color(112, 192, 216, 255))
+    draw_round_fill(panel, rl.Color(12, 24, 32, 245))
+    draw_round_stroke(panel, rl.Color(112, 192, 216, 255), 2)
     self.fonts.draw('SYNTHETIC REPLAY PREVIEW', FontRole.SEMI_BOLD,
                     22 if large else 14, panel.x + 12, panel.y + (8 if large else 4))
     self.fonts.draw(' + '.join(flags), FontRole.SEMI_BOLD,
@@ -469,7 +470,7 @@ class OnroadView:
     render_glow(content, state, border_width=30, time_s=state.observed_ns / 1e9 if state.observed_ns else rl.get_time(),
                 phase=getattr(self, "_curve_glow_phase", None))
     rl.draw_rectangle_lines_ex(frame, 30, rl.BLACK)
-    rl.draw_rectangle_rounded_lines_ex(content, 0.12, 10, 30, edge)
+    draw_round_stroke(content, edge, 30)
     render_large_half_borders(state, state.observed_ns / 1e9 if state.observed_ns else rl.get_time(), content, int(height))
     self._preview_badge(state)
 
@@ -554,7 +555,7 @@ class OnroadView:
         self.compact_sidebar.render(rail, state)
     clip.begin_scissor_mode(0, 0, 476, 240)
     try:
-      rl.draw_rectangle_rounded_lines_ex(rl.Rectangle(4, 4, 468, 232), 0.12, 16, 8, color)
+      draw_round_stroke(rl.Rectangle(4, 4, 468, 232), color, 8)
     finally:
       clip.end_scissor_mode()
     render_compact_half_borders(state, state.observed_ns / 1e9 if state.observed_ns else rl.get_time())

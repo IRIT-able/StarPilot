@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 
 from openpilot.starpilot.ui.device import DeviceView
 from openpilot.starpilot.ui.feature_settings import FeatureSettingsView
@@ -115,8 +116,7 @@ class ShellView:
       self.settings.render_rail(snapshot.settings, selected=Destination.STAR)
     elif self.profile == Profile.LARGE and snapshot.selected == Destination.NETWORK:
       rail_width = 500 if snapshot.settings.sidebar_expanded else 0
-      rl.draw_rectangle_rounded(rl.Rectangle(rail_width + 10, 10, 2140 - rail_width, 1060),
-                                0.04, 30, rl.Color(41, 41, 41, 255))
+      draw_round_fill(rl.Rectangle(rail_width + 10, 10, 2140 - rail_width, 1060), rl.Color(41, 41, 41, 255))
       self.settings.render_rail(snapshot.settings, selected=Destination.NETWORK)
     else:
       self.settings.render(snapshot.settings)

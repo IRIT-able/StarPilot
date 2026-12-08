@@ -1,5 +1,6 @@
 import time
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 from dataclasses import dataclass
 from openpilot.cereal import messaging, log
 from openpilot.selfdrive.ui.ui_state import ui_state
@@ -142,8 +143,7 @@ class AlertRenderer(Widget):
     color = ALERT_COLORS.get(alert.status, ALERT_COLORS[AlertStatus.normal])
 
     if alert.size != AlertSize.full:
-      roundness = ALERT_BORDER_RADIUS / (min(rect.width, rect.height) / 2)
-      rl.draw_rectangle_rounded(rect, roundness, 10, color)
+      draw_round_fill(rect, color)
     else:
       rl.draw_rectangle_rec(rect, color)
 

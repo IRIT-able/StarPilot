@@ -1,6 +1,7 @@
 """Captured six-row large Software viewport drawn from supplied state."""
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 
 from openpilot.starpilot.ui import clip
 
@@ -33,7 +34,7 @@ class SoftwareView:
 
   def _button(self, text: str, row: int, enabled: bool = True) -> None:
     x, y, width, height = button_rect(row)
-    rl.draw_rectangle_rounded(rl.Rectangle(x, y, width, height), 1, 10, BUTTON_COLOR if enabled else BUTTON_DISABLED)
+    draw_round_fill(rl.Rectangle(x, y, width, height), BUTTON_COLOR if enabled else BUTTON_DISABLED, r=PILL)
     measured = self.fonts.measure(text, FontRole.MEDIUM, 35)
     self.fonts.draw(text, FontRole.MEDIUM, 35, x + (width - measured.width) // 2,
                     y + (height - measured.height) // 2, BUTTON_TEXT_COLOR if enabled else VALUE_COLOR)
@@ -42,12 +43,12 @@ class SoftwareView:
   def _toggle(enabled: bool | None, available: bool = True) -> None:
     x, y = 1950, 266
     track = TOGGLE_ON if enabled else BUTTON_COLOR
-    rl.draw_rectangle_rounded(rl.Rectangle(x + 5, y + 10, 150, 60), 1, 10, track)
+    draw_round_fill(rl.Rectangle(x + 5, y + 10, 150, 60), track, r=PILL)
     rl.draw_circle(x + (80 if enabled is None else 120 if enabled else 40), y + 40, 40,
                    rl.WHITE if available else VALUE_COLOR)
 
   def render(self, state: SoftwareState) -> None:
-    rl.draw_rectangle_rounded(rl.Rectangle(510, 10, 1640, 1060), 0.04, 30, rl.BLACK)
+    draw_round_fill(rl.Rectangle(510, 10, 1640, 1060), rl.BLACK)
     clip.begin_scissor_mode(550, 50, 1560, 980)
     try:
       for row, title in enumerate(TITLES):
@@ -61,7 +62,7 @@ class SoftwareView:
         elif row == 2:
           for request, (x, y, width, height) in DIRECT_BUTTONS:
             enabled = request in state.available_actions
-            rl.draw_rectangle_rounded(rl.Rectangle(x, y, width, height), 1, 10, BUTTON_COLOR if enabled else BUTTON_DISABLED)
+            draw_round_fill(rl.Rectangle(x, y, width, height), BUTTON_COLOR if enabled else BUTTON_DISABLED, r=PILL)
             text = "FAST" if request == SoftwareRequest.FAST_UPDATE else "PREVIOUS"
             measured = self.fonts.measure(text, FontRole.MEDIUM, 30)
             self.fonts.draw(text, FontRole.MEDIUM, 30, x + (width - measured.width) // 2,

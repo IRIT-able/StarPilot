@@ -4,6 +4,7 @@ import time
 from typing import NamedTuple
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 
 from openpilot.starpilot.models.catalog import BUNDLED_CURRENT, model_entries
 from openpilot.starpilot.models.jetlink_status import JetlinkStatus
@@ -175,7 +176,7 @@ class JetlinkStatusWidget:
     small, big = (self.small, self.big) if (self.small or self.big) else self.models()
     card = big_model_card(self.status, self.gpu, self.chestnut, small=small, big=big)
     rect = rl.Rectangle(placed['x'], placed['y'], *JETLINK_SIZE)
-    rl.draw_rectangle_rounded(rect, 1.0, 16, rl.Color(15, 13, 23, round(235 * placed.get('opacity', 85) / 100)))
+    draw_round_fill(rect, rl.Color(15, 13, 23, round(235 * placed.get('opacity', 85) / 100)), r=PILL)
     rl.draw_circle_v(rl.Vector2(rect.x + 40, rect.y + 30), 7.5, card.dot)
     right = rect.x + rect.width - 32
     if card.latency_ms is not None:

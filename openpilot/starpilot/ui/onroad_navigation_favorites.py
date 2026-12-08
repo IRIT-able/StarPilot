@@ -2,6 +2,7 @@
 from itertools import pairwise
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill, draw_round_stroke
 
 from openpilot.starpilot.ui.presentation import FontRole
 from openpilot.starpilot.ui.navigation_favorites_state import active_favorite, favorite_visible, map_end_rect, map_end_visible
@@ -38,8 +39,8 @@ class NavigationFavorites:
     background = placed.get('background', True)
     tint = rl.Color(240, 150, 150, alpha) if active else rl.Color(199, 174, 247, alpha)
     if background:
-      rl.draw_rectangle_rounded(rect, .3, 8, rl.Color(15, 13, 23, round(245 * opacity)))
-      rl.draw_rectangle_rounded_lines_ex(rect, .3, 8, 3, tint if available else rl.Color(140, 140, 150, round(170 * opacity)))
+      draw_round_fill(rect, rl.Color(15, 13, 23, round(245 * opacity)))
+      draw_round_stroke(rect, tint if available else rl.Color(140, 140, 150, round(170 * opacity)), 3)
     ink = tint if available else rl.Color(160, 157, 167, alpha)
     if icons:
       if active:

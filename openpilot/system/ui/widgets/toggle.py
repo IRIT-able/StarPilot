@@ -1,4 +1,5 @@
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 from collections.abc import Callable
 from openpilot.system.ui.lib.application import MousePos
 from openpilot.system.ui.widgets import Widget
@@ -65,7 +66,7 @@ class Toggle(Widget):
 
     # Draw background
     bg_rect = rl.Rectangle(self._rect.x + 5, self._rect.y + 10, WIDTH - 10, BG_HEIGHT)
-    rl.draw_rectangle_rounded(bg_rect, 1.0, 10, bg_color)
+    draw_round_fill(bg_rect, bg_color, r=PILL)
 
     # Draw knob
     knob_x = self._rect.x + HEIGHT / 2 + (WIDTH - HEIGHT) * self._progress

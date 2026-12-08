@@ -5,6 +5,7 @@ from typing import cast
 from collections.abc import Callable
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_fill
 from openpilot.system.ui.lib.application import gui_app, TextAlignment
 from openpilot.system.ui.lib.multilang import tr
 from openpilot.system.ui.lib.scroll_panel import GuiScrollPanel
@@ -61,7 +62,7 @@ class NavButton(Widget):
 
   def _render(self, _):
     color = rl.Color(74, 74, 74, 255) if self.is_pressed else rl.Color(57, 57, 57, 255)
-    rl.draw_rectangle_rounded(self._rect, 0.6, 10, color)
+    draw_round_fill(self._rect, color)
     gui_label(self.rect, self.text, font_size=60, alignment=TextAlignment.CENTER)
 
 

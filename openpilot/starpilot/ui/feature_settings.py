@@ -107,9 +107,9 @@ class FeatureSettingsView:
     left = 520 if state.sidebar_expanded else 20
     row_top = feature_row_top(state)
     shell = rl.Rectangle(left - 10, 10, 2160 - left, 1060)
-    draw_rounded_fill(shell, PANEL_BG, radius_px=32)
-    draw_rounded_stroke(shell, PANEL_BORDER, radius_px=32)
-    draw_rounded_stroke(rl.Rectangle(shell.x + 2, 12, shell.width - 4, 1056), PANEL_INNER_BORDER, radius_px=29)
+    draw_rounded_fill(shell, PANEL_BG)
+    draw_rounded_stroke(shell, PANEL_BORDER)
+    draw_rounded_stroke(rl.Rectangle(shell.x + 2, 12, shell.width - 4, 1056), PANEL_INNER_BORDER)
     clip.begin_scissor_mode(left - 10, 2, 2160 - left, FEATURE_HEADER_HEIGHT + 20)
     try:
       draw_settings_header(self.fonts, state.sidebar_expanded, state.title, state.parent_title, back=True)
@@ -163,8 +163,8 @@ class FeatureSettingsView:
                                              row.choices or row.step or row.repair_value or row.actions))
           if value is True and row.available:
             bounds = rl.Rectangle(left + 28, y + 2, 2098 - left, FEATURE_ROW_HEIGHT - 8)
-            draw_rounded_fill(bounds, ACTIVE_ROW_BG, radius_px=12)
-            draw_rounded_stroke(bounds, ACTIVE_ROW_BORDER, radius_px=12)
+            draw_rounded_fill(bounds, ACTIVE_ROW_BG)
+            draw_rounded_stroke(bounds, ACTIVE_ROW_BORDER)
           rl.draw_line(left + 55, y + FEATURE_ROW_HEIGHT - 3, 2094, y + FEATURE_ROW_HEIGHT - 3, ROW_SEPARATOR)
           if rows_state.page == "sounds:overview" or row.presets and not rows_state.editor:
             self._value_summary(row, y, left)
@@ -299,8 +299,8 @@ class FeatureSettingsView:
       return
     top = feature_body_top(state)
     band = rl.Rectangle(left + 28, top + 8, 2098 - left, FEATURE_ROW_HEIGHT - 16)
-    draw_rounded_fill(band, CONTROL_BG, radius_px=16)
-    draw_rounded_stroke(band, CONTROL_BORDER, radius_px=16)
+    draw_rounded_fill(band, CONTROL_BG)
+    draw_rounded_stroke(band, CONTROL_BORDER)
     for index, (title, value, bounds) in enumerate(toolbar_rects(state)):
       chip = rl.Rectangle(*bounds)
       self._center(title, DETAIL_SIZE, rl.Rectangle(chip.x - TOOLBAR_LABEL_WIDTH, top, TOOLBAR_LABEL_WIDTH - 12, FEATURE_ROW_HEIGHT),
@@ -337,8 +337,8 @@ class FeatureSettingsView:
   def _value_done(self, state, pressed) -> None:
     button = rl.Rectangle(*value_done_rect(state))
     active = pressed == FeatureUiAction("back")
-    draw_rounded_fill(button, CONTROL_PRESSED_BG if active else VALUE_DONE_BG, radius_px=32)
-    draw_rounded_stroke(button, ACCENT if active else VALUE_SELECTED_BORDER, radius_px=32)
+    draw_rounded_fill(button, CONTROL_PRESSED_BG if active else VALUE_DONE_BG)
+    draw_rounded_stroke(button, ACCENT if active else VALUE_SELECTED_BORDER)
     self._center("Done", 44, button)
 
   def _value_row(self, state, row, editor, buttons, pressed) -> None:
@@ -360,8 +360,8 @@ class FeatureSettingsView:
       active = enabled and pressed == target
       background = ACTIVE_ROW_BG if selected and row.available else CONTROL_BG
       border = VALUE_SELECTED_BORDER if selected and row.available else CONTROL_BORDER
-      draw_rounded_fill(button, CONTROL_PRESSED_BG if active else background, radius_px=32)
-      draw_rounded_stroke(button, ACCENT if active else border, radius_px=32)
+      draw_rounded_fill(button, CONTROL_PRESSED_BG if active else background)
+      draw_rounded_stroke(button, ACCENT if active else border)
       size = 64 if step else min(44, 44 * (button.width - 24) / max(button.width - 24, self.fonts.measure(text, FontRole.MEDIUM, 44).width))
       self._center(text, size, button,
                    TEXT_PRIMARY if row.available and (enabled or selected) else TEXT_MUTED)

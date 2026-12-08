@@ -8,11 +8,9 @@ import math
 import random
 from functools import lru_cache
 from openpilot.starpilot.ui.raylib import rl
-from openpilot.starpilot.ui.home_geometry import outside_rounded_border
+from openpilot.starpilot.ui.shape import PILL, RADIUS, draw_round_fill, draw_round_stroke
 from openpilot.starpilot.ui.presentation import FontRole
 from openpilot.starpilot.ui.feature_settings_state import FEATURE_HEADER_HEIGHT, FEATURE_BACK_WIDTH
-
-TILE_RADIUS_PX = 18.0
 
 ACCENT = rl.Color(139, 92, 246, 255)
 PANEL_BG = rl.Color(8, 8, 10, 255)
@@ -59,24 +57,14 @@ def snap_rect(rect: rl.Rectangle) -> rl.Rectangle:
     _snap(rect.width), _snap(rect.height),
   )
 
-def _roundness_for(rect: rl.Rectangle, radius_px: float = TILE_RADIUS_PX) -> float:
-  min_dim = max(1.0, min(rect.width, rect.height))
-  return max(0.0, min(0.5, radius_px / min_dim))
+def draw_rounded_fill(rect: rl.Rectangle, color: rl.Color, r: float = RADIUS):
+  draw_round_fill(snap_rect(rect), color, r)
 
-def _segments_for(rect: rl.Rectangle, radius_px: float = TILE_RADIUS_PX) -> int:
-  effective_radius = max(2.0, min(radius_px, min(rect.width, rect.height) / 2))
-  return max(12, min(28, int(round(effective_radius * 1.25))))
-
-def draw_rounded_fill(rect: rl.Rectangle, color: rl.Color, radius_px: float = TILE_RADIUS_PX, segments: int | None = None):
-  snapped = snap_rect(rect)
-  rl.draw_rectangle_rounded(snapped, _roundness_for(snapped, radius_px), segments or _segments_for(snapped, radius_px), color)
-
-def draw_rounded_stroke(rect: rl.Rectangle, color: rl.Color, thickness: int = 1, radius_px: float = TILE_RADIUS_PX, segments: int | None = None):
-  snapped = snap_rect(rect)
-  outside_rounded_border(snapped, _roundness_for(snapped, radius_px), segments or _segments_for(snapped, radius_px), thickness, color)
+def draw_rounded_stroke(rect: rl.Rectangle, color: rl.Color, thickness: int = 1, r: float = RADIUS):
+  draw_round_stroke(snap_rect(rect), color, thickness, r)
 
 def draw_hud_background(rect: rl.Rectangle, accent: rl.Color, glow: float = 1.0, *,
-                        radius_px: float = 100, bg_color: rl.Color | None = None) -> tuple[rl.Rectangle, rl.Color]:
+                        bg_color: rl.Color | None = None) -> tuple[rl.Rectangle, rl.Color]:
   snapped = snap_rect(rect)
   rx, ry, rw, rh = int(snapped.x), int(snapped.y), int(snapped.width), int(snapped.height)
   face = rl.Rectangle(rx, ry, rw, rh)
@@ -93,9 +81,9 @@ def draw_hud_background(rect: rl.Rectangle, accent: rl.Color, glow: float = 1.0,
     if a <= 0:
       continue
     gr = rl.Rectangle(rx - off, ry - off, rw + off * 2, rh + off * 2)
-    draw_rounded_fill(gr, rl.Color(accent.r, accent.g, accent.b, max(0, min(255, a))), radius_px=radius_px)
+    draw_rounded_fill(gr, rl.Color(accent.r, accent.g, accent.b, max(0, min(255, a))))
 
-  draw_rounded_fill(face, bg_color if bg_color is not None else _HUD_BG_ON, radius_px=radius_px)
+  draw_rounded_fill(face, bg_color if bg_color is not None else _HUD_BG_ON)
 
   gl = max(glow, 0.18)
   bc = rl.Color(
@@ -103,7 +91,7 @@ def draw_hud_background(rect: rl.Rectangle, accent: rl.Color, glow: float = 1.0,
     max(0, min(255, int(off_border.g + (accent.g - off_border.g) * gl))),
     max(0, min(255, int(off_border.b + (accent.b - off_border.b) * gl))),
     255)
-  draw_rounded_stroke(face, bc, radius_px=radius_px)
+  draw_rounded_stroke(face, bc)
 
   return face, accent
 
@@ -248,7 +236,7 @@ def _toggle_constellation(seed_id: str) -> tuple[list[dict], list[tuple[int, int
 def draw_aether_toggle(rect: rl.Rectangle, value: bool, *, available: bool, seed_id: str) -> None:
   """Paint a saved boolean; interaction and confirmation stay with FeatureInput."""
   if available:
-    draw_hud_background(rect, ACCENT, float(value), radius_px=TILE_RADIUS_PX)
+    draw_hud_background(rect, ACCENT, float(value))
     if value:
       nodes, edges = _toggle_constellation(seed_id)
       draw_constellation_nodes(nodes, edges, rect, ACCENT, 1.0, scale=0.45)
@@ -258,7 +246,7 @@ def draw_aether_toggle(rect: rl.Rectangle, value: bool, *, available: bool, seed
     draw_rounded_stroke(rect, _HUD_BORDER_OFF)
   center_x = rect.x + 29 + (rect.width - 58 if value else 0)
   knob = snap_rect(rl.Rectangle(center_x - 22, rect.y + 4, 44, rect.height - 8))
-  rl.draw_rectangle_rounded(knob, 0.65, 8, rl.Color(255, 255, 255, 255 if available else 132))
+  draw_round_fill(knob, rl.Color(255, 255, 255, 255 if available else 132), r=PILL)
   highlight = rl.Rectangle(knob.x + 2, knob.y + 2, knob.width - 4, knob.height * 0.40)
-  rl.draw_rectangle_rounded(highlight, 0.65, 8, rl.Color(255, 255, 255, 38))
-  outside_rounded_border(knob, 0.65, 8, 1, rl.Color(255, 255, 255, 50))
+  draw_round_fill(highlight, rl.Color(255, 255, 255, 38), r=PILL)
+  draw_round_stroke(knob, rl.Color(255, 255, 255, 50), 1, r=PILL)

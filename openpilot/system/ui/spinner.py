@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import PILL, draw_round_fill
 import hashlib
 from importlib.resources import as_file, files
 import select
@@ -72,9 +73,9 @@ class Spinner(Widget):
       if self._progress is not None:
         bar = rl.Rectangle(rect.width * 0.2, rect.height - (50 if gui_app.big_ui() else 18), rect.width * 0.6,
                            PROGRESS_BAR_HEIGHT)
-        rl.draw_rectangle_rounded(bar, 1, 10, DARKGRAY)
+        draw_round_fill(bar, DARKGRAY, r=PILL)
         bar.width *= self._progress / 100.0
-        rl.draw_rectangle_rounded(bar, 1, 10, rl.WHITE)
+        draw_round_fill(bar, rl.WHITE, r=PILL)
       elif self._wrapped_lines:
         font_size = 50 if gui_app.big_ui() else 22
         line_height = font_size * 1.1
@@ -112,10 +113,10 @@ class Spinner(Widget):
     # Display the progress bar or text based on user input
     if self._progress is not None:
       bar = rl.Rectangle(center.x - PROGRESS_BAR_WIDTH / 2.0, y_pos, PROGRESS_BAR_WIDTH, PROGRESS_BAR_HEIGHT)
-      rl.draw_rectangle_rounded(bar, 1, 10, DARKGRAY)
+      draw_round_fill(bar, DARKGRAY, r=PILL)
 
       bar.width *= self._progress / 100.0
-      rl.draw_rectangle_rounded(bar, 1, 10, rl.WHITE)
+      draw_round_fill(bar, rl.WHITE, r=PILL)
     elif self._wrapped_lines:
       for i, line in enumerate(self._wrapped_lines):
         text_size = measure_text_cached(gui_app.font(), line, FONT_SIZE)

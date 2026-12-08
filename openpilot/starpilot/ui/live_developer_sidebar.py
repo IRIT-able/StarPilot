@@ -2,6 +2,7 @@ import math
 from dataclasses import dataclass
 
 from openpilot.starpilot.ui.raylib import rl
+from openpilot.starpilot.ui.shape import draw_round_stroke
 
 from openpilot.starpilot.ui.layout_preview_sidebar import metric_rects
 from openpilot.starpilot.ui.presentation import FontRole
@@ -70,7 +71,7 @@ class DeveloperMetrics:
 def render_sidebar(fonts, frame, metrics):
   rl.draw_rectangle_rec(frame, rl.BLACK)
   for rect, metric in zip(metric_rects(frame, len(metrics)), metrics, strict=True):
-    rl.draw_rectangle_rounded_lines_ex(rect, .3, 10, 2, rl.Color(255, 255, 255, 85))
+    draw_round_stroke(rect, rl.Color(255, 255, 255, 85), 2)
     for line, y in ((metric.label, rect.y + 24), (metric.value, rect.y + 68)):
       size = 30
       measured = fonts.measure(line, FontRole.SEMI_BOLD, size)
