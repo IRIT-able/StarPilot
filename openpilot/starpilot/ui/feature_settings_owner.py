@@ -964,7 +964,7 @@ class FeatureSettingsOwner:
       rows.extend(self.tesla_coop.rows(parked))
       rows.extend(self.gm_cancel_remap.rows(parked))
 
-      rows.extend(self.preap_radar.rows())
+      rows.extend(self.preap_radar.page_rows(FeaturePage.VEHICLE))
       rows.extend(self.subaru_smoothing.rows(parked))
       rows.extend(self.gm_tune.rows(parked))
       rows.extend(self.gm_truck.rows(parked))
@@ -1098,6 +1098,10 @@ class FeatureSettingsOwner:
       title = "BluePilot Controller Options"
       rows.extend(FordBluePilotFeature(self).rows(parked, options=True))
       rows.extend(FordClusterFeature(self).rows(parked))
+    elif page in (FeaturePage.VEHICLE_PEDAL, FeaturePage.VEHICLE_RADAR):
+      from openpilot.starpilot.ui.preap_radar_feature import PAGE_TITLES
+      title = PAGE_TITLES[page]
+      rows.extend(self.preap_radar.page_rows(page))
     elif page == FeaturePage.TUNING:
       title = "Manual steering tune"
       capability = self._capability("torque")
@@ -1418,7 +1422,7 @@ class FeatureSettingsOwner:
         "Parked changes apply after the next drive starts. These are explicit manual overrides, separate from Auto Learn."
         if page == FeaturePage.TUNING else
         "Configure features supported by this vehicle. Restart requirements are shown with each setting."
-        if page == FeaturePage.VEHICLE else
+        if page in (FeaturePage.VEHICLE, FeaturePage.VEHICLE_PEDAL, FeaturePage.VEHICLE_RADAR) else
         "Configure automatic Chill and Experimental switching."
         if page in (
             FeaturePage.CONDITIONAL,
