@@ -4,7 +4,7 @@ from opendbc.can import CANDefine, CANParser, CANPacker
 from opendbc.car import Bus, get_safety_config, structs
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.interfaces import CarStateBase, CarControllerBase
-from opendbc.car.lateral import apply_steer_angle_limits_vm
+from opendbc.car.lateral import apply_steer_angle_limits_vm, get_max_angle_vm
 from opendbc.car.tesla.values import DBC, GEAR_MAP, STEER_THRESHOLD, CarControllerParams
 from opendbc.car.tesla.preap.engagement import PreAPEngagement
 from opendbc.car.tesla.preap.aol import qualified
@@ -32,11 +32,30 @@ def _interp(x, xs, ys):
   return ys[-1]
 
 
-def apply_rate_table(angle, previous, speed):
-  up, down = _interp(speed, _RATE_BP, _RATE_UP), _interp(speed, _RATE_BP, _RATE_DOWN)
+# Comfort limit, BogPilot's tesla_ap1 CarControllerParams (the build the owner drove as smooth): the wheel winds up
+# (away from center) by at most 0.3 deg per 50 Hz frame from 15 m/s, and unwinds by at most 0.8. Applied from the
+# same previous angle as the table above and the vehicle-model limits, so the command meets all of them: it is only
+# ever tighter than what the panda enforces.
+_SMOOTH_BP = (0., 5., 15.)
+_SMOOTH_UP = (10., 1.6, .3)
+_SMOOTH_DOWN = (10., 7., .8)
+
+
+def _rate_limit(angle, previous, up, down):
   highest = previous + (up if previous > 0 else down)
   lowest = previous - (down if previous >= 0 else up)
   return max(-_MAX_ANGLE, min(_MAX_ANGLE, max(lowest, min(highest, angle))))
+
+
+def apply_rate_table(angle, previous, speed):
+  return _rate_limit(angle, previous, _interp(speed, _RATE_BP, _RATE_UP), _interp(speed, _RATE_BP, _RATE_DOWN))
+
+
+def apply_comfort_limit(angle, previous, speed):
+  # BogPilot's apply_std_steer_angle_limits convention: moving away from center, including from exactly 0, is a wind-up.
+  steer_up = previous * angle >= 0. and abs(angle) > abs(previous)
+  rate = _interp(speed, _SMOOTH_BP, _SMOOTH_UP if steer_up else _SMOOTH_DOWN)
+  return max(previous - rate, min(previous + rate, angle))
 
 
 def get_stock_params(ret):
@@ -245,6 +264,10 @@ class PreAPStockCarController(CarControllerBase):
         CS.out.steeringAngleDeg, lat_active, CarControllerParams, self.VM)
       if lat_active:
         self.apply_angle_last = apply_rate_table(self.apply_angle_last, previous_angle, CS.out.vEgoRaw)
+        # Outside the lateral-accel envelope (engaging while the driver holds a large angle) the panda rejects every
+        # frame until the command is back inside, so return at the table's rate there, as without the comfort limit.
+        if abs(previous_angle) <= get_max_angle_vm(max(CS.out.vEgoRaw, 1.), self.VM, CarControllerParams):
+          self.apply_angle_last = apply_comfort_limit(self.apply_angle_last, previous_angle, CS.out.vEgoRaw)
       sends.append(self.codec.create_steering_control((self.frame // 2) % 16, self.apply_angle_last, lat_active))
       sends.append(self.codec.create_epas_control((self.frame // 2) % 16, 1))
     CS.pccEvent = None
