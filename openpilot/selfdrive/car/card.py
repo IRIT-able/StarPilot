@@ -1241,7 +1241,11 @@ class Car:
       companion = messaging.new_message('starpilotCarState', valid=True, logMonoTime=stamp)
       companion.starpilotCarState.sourceCarStateMonoTime = stamp
       companion.starpilotCarState.toyotaDashGap = gap
-    if self.CP.brand == 'tesla' and self.CP.openpilotLongitudinalControl and qualified_tesla_preap(self.CP):
+    preap_pedal = getattr(self, 'tesla_preap_pedal_card', None)
+    if preap_pedal is None:  # CarParams are fixed once card publishes them: evaluate once, not every frame
+      preap_pedal = self.tesla_preap_pedal_card = bool(
+        self.CP.brand == 'tesla' and self.CP.openpilotLongitudinalControl and qualified_tesla_preap(self.CP))
+    if preap_pedal:
       from openpilot.starpilot.car.tesla.pedal_events import pedal_companion
       companion = pedal_companion(self.CI.CS.preap, getattr(self, 'RI', None), cs_send)
     elif self.CP.brand == 'tesla':

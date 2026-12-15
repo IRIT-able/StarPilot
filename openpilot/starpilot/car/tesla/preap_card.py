@@ -5,7 +5,26 @@ presence, pedal calibration capture) and the host radar config runtime can never
 """
 
 
+PREAP_GIL_SWITCH_INTERVAL_S = 0.0005
+
+
+def _prepare_card_process(cp):
+  """Pre-AP Model S only. card's 100 Hz loop shares the GIL with its params thread and has about 2 ms of slack per
+  frame (core 4 at ~80%). With CPython's default 5 ms switch interval, the loop could wait up to 5 ms for the GIL
+  behind that thread; a card stall with CAN on time (33.5 ms carState gap, route 0000003b segment 13) raised
+  controlsMismatch. 0.5 ms bounds that wait. The first frames also paid for lazy imports in state_publish (one took
+  26 ms), so import those modules here, before the loop starts."""
+  if cp.brand != 'tesla' or cp.carFingerprint != 'TESLA_MODEL_S_PREAP':
+    return
+  import sys
+  sys.setswitchinterval(PREAP_GIL_SWITCH_INTERVAL_S)
+  import openpilot.starpilot.car.tesla.pedal_events
+  import openpilot.starpilot.car.tesla.stock_events
+  import openpilot.starpilot.car.tesla.pedal_capture  # noqa: F401
+
+
 def install(card, cp_bytes, preferences):
+  _prepare_card_process(card.CP)
   from openpilot.starpilot.car.tesla.pedal_startup import install as install_pedal
   from openpilot.starpilot.car.tesla.radar_context import install_startup_context
   from openpilot.starpilot.car.tesla.radar_donor_runtime import install as install_radar_runtime
